@@ -377,6 +377,12 @@ if(USE_NETWORKING)
     target_compile_definitions(${PROJECT_NAME} PRIVATE USE_NETWORKING)
 endif()
 
+# NSO hosts the game: its own menu replaces the F11 ImGui menu bar.
+option(NSO_BUILD "Build for the NSO launcher (no ImGui menu bar)" ON)
+if(NSO_BUILD)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE NSO_BUILD)
+endif()
+
 option(USE_STANDALONE "Build as a standalone executable" OFF)
 option(BUILD_STORMLIB "Build with StormLib support" OFF)
 

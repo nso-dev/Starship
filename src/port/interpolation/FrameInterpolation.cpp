@@ -412,11 +412,18 @@ unordered_map<Mtx*, MtxF> FrameInterpolation_Interpolate(float step) {
     return ctx.mtx_replacements;
 }
 
+// @nso starshipmod.cpp: 1 during NSO rewind / fast forward (keep recording off).
+extern "C" int NsoSkipInterpolation __attribute__((weak));
+
 bool camera_interpolation = true;
 
 void FrameInterpolation_ShouldInterpolateFrame(bool shouldInterpolate) {
+    (void)shouldInterpolate;
     // camera_interpolation = shouldInterpolate;
-    is_recording = shouldInterpolate;
+    // @nso Do not toggle is_recording mid-frame. Turning it off skips CloseChild,
+    // then turning it on lets a later CloseChild pop the root path (crash in
+    // RecordMatrixPop, sooner with fast forward). StartRecord / StopRecord own
+    // the flag. Original (20) and NSO fast-forward also keep it off (StartRecord).
 }
 
 void FrameInterpolation_StartRecord(void) {
@@ -430,8 +437,10 @@ void FrameInterpolation_StartRecord(void) {
         is_recording = false;
         return;
     }
-    if (GameEngine::GetInterpolationFPS() != 20) {
+    if (GameEngine::GetInterpolationFPS() != 20 && !NsoSkipInterpolation) {
         is_recording = true;
+    } else {
+        is_recording = false;
     }
 }
 
